@@ -1,0 +1,91 @@
+/* ===== Menu déroulant « Véhicules » ===== */
+
+/* Le header passe au-dessus du contenu de la page */
+header {
+    position: relative;
+    z-index: 100;
+}
+
+.menu-vehicules-bouton {
+    color: #000000;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: default;
+}
+
+.menu-vehicules:hover .menu-vehicules-bouton {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Panneau caché par défaut, sous toute la largeur du header.
+   Quand la souris quitte « Véhicules », il reste visible 0,3 s :
+   le temps de descendre jusqu'au panneau sans qu'il se ferme. */
+.menu-vehicules-panneau {
+    visibility: hidden;
+    transition: visibility 0s 0.3s;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 40px 32px 56px;
+    background: #ffffff;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* Il s'affiche quand la souris passe sur « Véhicules » */
+.menu-vehicules:hover .menu-vehicules-panneau {
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.menu-vehicules-grille {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 220px)); /* 4 colonnes de 220px max, qui rétrécissent si besoin */
+    justify-content: center;
+    gap: 32px 48px;
+    list-style: none;
+}
+
+.menu-vehicules-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.menu-vehicules-item img {
+    width: 100%;
+    height: 110px;
+    object-fit: contain;
+}
+
+.menu-vehicules-nom {
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: 500;
+    color: #171a20;
+}
+
+.menu-vehicules-liens {
+    display: flex;
+    gap: 16px;
+    margin-top: 4px;
+}
+
+.menu-vehicules-liens a {
+    font-size: 14px;
+    color: #5c5e62;
+}
+
+.menu-vehicules-liens a:hover {
+    color: #171a20;
+}
+
+/* Écran étroit : 2 modèles par ligne */
+@media (max-width: 700px) {
+    .menu-vehicules-grille {
+        grid-template-columns: repeat(2, minmax(0, 220px));
+    }
+}

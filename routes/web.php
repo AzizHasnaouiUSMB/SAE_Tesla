@@ -1,0 +1,75 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BeerController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\InscriptionController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AdresseController;
+use App\Http\Controllers\ModeleController;
+use App\Http\Controllers\CommandeController;
+use App\Http\Controllers\AccessoireController;
+use App\Http\Controllers\PanierController;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+
+// Page d'accueil : carrousel des modèles (comme tesla.com)
+Route::get('/', [ModeleController::class, 'index'])->name('accueil');
+Route::get("/beers",[BeerController::class, "index" ]);
+
+Route::get("/beer/add",[ BeerController::class, 'add' ]);
+Route::post("/beer/save", [ BeerController::class, 'save']);
+
+// Page d'un modèle
+Route::get('/vehicules/{id}', [ModeleController::class, 'show'])->whereNumber('id')->name('vehicules.show');
+
+// Commande d'un véhicule neuf : choix de la motorisation, puis récapitulatif
+Route::get('/vehicules/{id}/commander', [CommandeController::class, 'configurer'])->whereNumber('id')->name('commande.configurer');
+Route::post('/commande', [CommandeController::class, 'demarrer'])->name('commande.demarrer');
+Route::get('/commande', [CommandeController::class, 'recapitulatif'])->name('commande.recapitulatif');
+
+// Accessoires et panier (le panier est gardé dans la session, même sans être connecté)
+Route::get('/accessoires', [AccessoireController::class, 'index'])->name('accessoires');
+Route::get('/panier', [PanierController::class, 'index'])->name('panier');
+Route::post('/panier/accessoires', [PanierController::class, 'ajouter'])->name('panier.ajouter');
+Route::put('/panier/accessoires/{id}', [PanierController::class, 'modifier'])->whereNumber('id')->name('panier.modifier');
+Route::delete('/panier/accessoires/{id}', [PanierController::class, 'retirer'])->whereNumber('id')->name('panier.retirer');
+Route::delete('/panier/vehicule', [PanierController::class, 'retirerVehicule'])->name('panier.vehicule.retirer');
+
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    
+    // Création d'un compte personnel (throttle:10,1 = 10 envois par minute maximum)
+    Route::get('/register', [InscriptionController::class, 'formulaire'])->name('register');
+    Route::post('/register', [InscriptionController::class, 'creer'])->middleware('throttle:10,1')->name('register.post');
+});
+
+// Espace compte accessible uniquement si CONNECTÉ
+Route::middleware('auth')->group(function () {
+    Route::get('/compte', [AccountController::class, 'index'])->name('account');
+    Route::get('/compte/commandes', [AccountController::class, 'commandes'])->name('account.commandes');
+
+    // Modification du profil (throttle : on ne peut pas essayer des mots de passe en boucle)
+    Route::get('/compte/profil', [AccountController::class, 'modifier'])->name('account.profil');
+    Route::put('/compte/profil', [AccountController::class, 'enregistrer'])->middleware('throttle:10,1')->name('account.profil.enregistrer');
+
+    // Ajout et modification d'une adresse
+    Route::get('/compte/adresses/ajouter', [AdresseController::class, 'ajouter'])->name('account.adresse.ajouter');
+    Route::post('/compte/adresses', [AdresseController::class, 'creer'])->name('account.adresse.creer');
+    Route::get('/compte/adresses/{id}', [AdresseController::class, 'modifier'])->whereNumber('id')->name('account.adresse.modifier');
+    Route::put('/compte/adresses/{id}', [AdresseController::class, 'enregistrer'])->whereNumber('id')->name('account.adresse.enregistrer');
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});

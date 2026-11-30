@@ -1,0 +1,262 @@
+/* ===== Pages Véhicules (carrousel et page d'un modèle) ===== */
+
+/* --- Boutons --- */
+.btn {
+    display: inline-block;
+    min-width: 200px;
+    padding: 11px 24px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-bleu {
+    background: #3e6ae1;
+    color: #ffffff;
+}
+
+.btn-bleu:hover {
+    background: #3457b1;
+}
+
+.btn-blanc {
+    background: #ffffff;
+    color: #171a20;
+}
+
+.hero-boutons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 28px;
+}
+
+/* --- Grand visuel (photo en plein écran + texte par-dessus) --- */
+.carrousel-slide,
+.fiche-hero {
+    position: relative;
+    height: calc(100vh - 70px);
+    min-height: 520px;
+    background: #393c41; /* couleur affichée si la photo manque */
+}
+
+.hero-photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* la photo remplit la zone sans être déformée */
+}
+
+.hero-texte {
+    position: relative; /* passe au-dessus de la photo */
+    padding-top: 8vh;
+    text-align: center;
+    color: #ffffff;
+}
+
+.hero-titre {
+    font-size: 48px;
+    font-weight: 500;
+}
+
+.hero-soustitre {
+    margin-top: 10px;
+    font-size: 17px;
+}
+
+/* Photo sur fond blanc (Model S, Model X) : texte en noir */
+.photo-claire .hero-texte {
+    color: #171a20;
+}
+
+/* --- Carrousel --- */
+.carrousel {
+    position: relative;
+    overflow: hidden; /* cache les diapositives qui sont hors de l'écran */
+}
+
+.carrousel-piste {
+    display: flex; /* les diapositives sont côte à côte */
+    transition: transform 0.6s;
+}
+
+.carrousel-slide {
+    flex: 0 0 100%; /* chaque diapositive prend toute la largeur */
+}
+
+.carrousel-fleche {
+    position: absolute;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.85);
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.carrousel-fleche-gauche {
+    left: 45px;
+}
+
+.carrousel-fleche-droite {
+    right: 45px;
+}
+
+.carrousel-points {
+    position: absolute;
+    bottom: 24px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.point {
+    width: 10px;
+    height: 10px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+}
+
+.point.actif {
+    background: #ffffff;
+}
+
+/* --- Page d'un modèle --- */
+.section-titre {
+    font-size: 40px;
+    font-weight: 500;
+    text-align: center;
+    color: #171a20;
+}
+
+.section-intro {
+    max-width: 640px;
+    margin: 12px auto 0;
+    text-align: center;
+    font-size: 17px;
+    color: #5c5e62;
+}
+
+.fiche-intro {
+    padding: 96px 32px 48px;
+}
+
+.fiche-versions {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 32px 96px;
+}
+
+/* Onglets des versions */
+.onglets {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    width: fit-content;
+    margin: 32px auto 56px;
+    padding: 4px;
+    border-radius: 8px;
+    background: #f4f4f4;
+}
+
+.onglet {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 500;
+    color: #5c5e62;
+    cursor: pointer;
+}
+
+.onglet.actif {
+    background: #ffffff;
+    color: #171a20;
+}
+
+/* Les 3 chiffres d'une version */
+.version-stats {
+    display: flex;
+    justify-content: space-around;
+    list-style: none;
+    text-align: center;
+}
+
+.version-stats li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.version-stats strong {
+    font-size: 48px;
+    font-weight: 500;
+    color: #171a20;
+}
+
+.version-stats small {
+    margin-left: 4px;
+    font-size: 20px;
+}
+
+.version-stats span {
+    font-size: 14px;
+    color: #5c5e62;
+}
+
+.cache {
+    display: none;
+}
+
+/* Bandeau final */
+.fiche-fin {
+    padding: 72px 32px 96px;
+    text-align: center;
+    background: #f4f4f4;
+}
+
+.fiche-fin h2 {
+    font-size: 40px;
+    font-weight: 500;
+}
+
+.fiche-fin p {
+    margin: 8px 0 28px;
+    color: #5c5e62;
+}
+
+/* --- Téléphone --- */
+@media (max-width: 600px) {
+    .hero-titre,
+    .section-titre,
+    .fiche-fin h2 {
+        font-size: 32px;
+    }
+
+    .btn {
+        min-width: 140px;
+    }
+
+    .carrousel-fleche {
+        display: none;
+    }
+
+    .onglets {
+        flex-wrap: wrap;
+    }
+
+    .version-stats strong {
+        font-size: 28px;
+    }
+}

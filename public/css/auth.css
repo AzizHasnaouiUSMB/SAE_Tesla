@@ -1,0 +1,441 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: #ffffff;
+    color: #171a20;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.logo-link {
+    display: inline-block;
+    color: #171a20;
+    text-decoration: none;
+}
+
+.logo-link .title {
+    width: 120px;
+    height: 24px;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.auth-box {
+    width: 100%;
+    max-width: 340px;
+    margin-top: 20px;
+}
+
+/* --- Navigation 100% CSS entre les étapes --- */
+.step-radio {
+    display: none;
+}
+
+.auth-step {
+    display: none;
+}
+
+#nav-step-1:checked ~ form .step-1-content,
+#nav-step-2:checked ~ form .step-2-content {
+    display: block;
+    animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.step-indicator {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #5c5e62;
+    margin-bottom: 6px;
+}
+
+h1 {
+    font-size: 32px;
+    font-weight: 500;
+    margin-bottom: 28px;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+/* --- Champs et Sélecteurs --- */
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #5c5e62;
+    margin-bottom: 8px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+select {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    background-color: #f4f4f4;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #171a20;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+select:focus {
+    outline: none;
+    background-color: #ffffff;
+    border-color: #a2a3a5;
+}
+
+input.is-invalid {
+    border-color: #ed4e3b;
+}
+
+.error-msg {
+    color: #ed4e3b;
+    font-size: 12px;
+    margin-top: 6px;
+    display: block;
+}
+
+.select-wrapper {
+    position: relative;
+}
+
+.select-wrapper select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 36px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.select-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid #393c41;
+    border-bottom: 1.5px solid #393c41;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+/* --- Exigences du mot de passe --- */
+.password-rules {
+    margin: -8px 0 20px 0;
+    font-size: 12px;
+    color: #5c5e62;
+}
+
+.rules-title {
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.password-rules ul {
+    list-style: none;
+}
+
+.password-rules li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    color: #5c5e62;
+}
+
+/* Règle respectée : public/js/auth.js ajoute la classe « valide » */
+.password-rules li.valide {
+    color: #2e7d32;
+    font-weight: 500;
+}
+
+/* --- Mentions légales & Cases à cocher --- */
+.legal-notice {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #5c5e62;
+    margin: 24px 0;
+}
+
+.legal-notice a {
+    color: #5c5e62;
+    text-decoration: underline;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #3e6ae1;
+    cursor: pointer;
+}
+
+.checkbox-group label {
+    margin-bottom: 0;
+    font-size: 13px;
+    color: #393c41;
+    cursor: pointer;
+}
+
+/* --- Encadré Captcha --- */
+.captcha-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #d0d1d2;
+    border-radius: 4px;
+    background-color: #fafafa;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+}
+
+.captcha-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 0;
+    font-size: 14px;
+    color: #393c41;
+    cursor: pointer;
+}
+
+.captcha-label input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+}
+
+.captcha-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 10px;
+    color: #5c5e62;
+}
+
+.captcha-brand small {
+    font-size: 8px;
+}
+
+/* --- Boutons et Validation CSS pure --- */
+.btn-primary,
+.btn-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    background-color: #3e6ae1;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color 0.2s;
+}
+
+.btn-primary:hover,
+.btn-step:hover {
+    background-color: #3457b1;
+}
+
+/* Désactive visuellement et fonctionnellement les boutons tant que les champs requis sont invalides */
+.step-1-content:has(input:invalid) .btn-step,
+.step-2-content:has(input:invalid) .btn-step {
+    background-color: #9bb2ef;
+    pointer-events: none;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 28px 0;
+    color: #5c5e62;
+    font-size: 14px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e2e3e3;
+}
+
+.divider span {
+    padding: 0 12px;
+}
+
+.btn-secondary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    background-color: #f4f4f4;
+    color: #171a20;
+    text-decoration: none;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #e2e3e3;
+}
+
+/* =========================================================
+   SPÉCIFIQUE PAGE LOGIN (2 ÉTAPES SANS JS)
+   ========================================================= */
+
+/* Affichage de l'étape 2 pour le login (l'étape 1 est déjà gérée par votre CSS) */
+.login-box #nav-step-2:checked ~ form .login-step-2 {
+    display: block;
+    animation: fadeIn 0.25s ease-in-out;
+}
+
+/* Validation CSS pure spécifique au login */
+.login-step-1:has(input:invalid) .btn-step,
+.login-step-2:has(#password:invalid) .btn-primary {
+    background-color: #9bb2ef;
+    pointer-events: none;
+}
+
+/* Label avec icône info (i) */
+.label-with-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #5c5e62;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    color: #5c5e62;
+    cursor: help;
+}
+
+/* Récapitulatif de l'e-mail et bouton Modifier (Étape 2) */
+.email-recap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: #171a20;
+}
+
+.email-recap-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 240px;
+}
+
+.edit-email-btn {
+    margin-bottom: 0;
+    cursor: pointer;
+}
+
+/* Champ Mot de passe + Icône Œil */
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.pwd-input {
+    padding-right: 42px !important;
+}
+
+.toggle-pwd-checkbox {
+    display: none;
+}
+
+/* Edge ajoute son propre œil : on le cache pour ne pas en avoir deux */
+.pwd-input::-ms-reveal {
+    display: none;
+}
+
+.eye-btn {
+    position: absolute;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0;
+    color: #393c41;
+    cursor: pointer;
+}
+
+.icon-eye-closed {
+    display: none;
+}
+
+.toggle-pwd-checkbox:checked ~ .eye-btn .icon-eye-open {
+    display: none;
+}
+
+.toggle-pwd-checkbox:checked ~ .eye-btn .icon-eye-closed {
+    display: block;
+}
+
+/* Liens soulignés centrés ("Vous avez des difficultés...", "Mot de passe oublié ?") */
+.help-link-wrapper {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.text-link {
+    font-size: 13px;
+    color: #393c41;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.text-link:hover {
+    color: #171a20;
+}
