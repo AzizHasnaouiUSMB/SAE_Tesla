@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Motorisation;
+use App\Models\Option;
 use App\Models\Variante;
 use Illuminate\Http\Request;
 
@@ -17,8 +18,10 @@ class PanierController extends Controller
         $motorisation = Motorisation::with('modele')->find(session('commande.idmotorisation'));
         $image = null;
         if ($motorisation) {
-            $photo = $motorisation->photosDisponibles()->first();
-            $image = $photo ? $photo->url : $motorisation->modele->urlphoto;
+            // Photo dans la couleur choisie dans le configurateur
+            $image = $motorisation->image(
+                Option::whereIn('idoption', session('commande.options', []))->where('typeoption', 'Couleur extérieure')->first()
+            );
         }
 
         // Accessoires
@@ -50,7 +53,7 @@ class PanierController extends Controller
             'quantites' => $panier,
             'stockModifie' => $panier != $quantites,
             'totalAccessoires' => $totalAccessoires,
-            'total' => $totalAccessoires + ($motorisation ? $motorisation->prixbase : 0),
+            'total' => $totalAccessoires + ($motorisation ? session('commande.prixtotal', $motorisation->prixbase) : 0),
         ]);
     }
 
@@ -104,7 +107,7 @@ class PanierController extends Controller
 
     public function retirerVehicule()
     {
-        session()->forget('commande.idmotorisation');
+        session()->forget(['commande.idmotorisation', 'commande.options', 'commande.prixtotal']);
 
         return redirect()->route('panier');
     }

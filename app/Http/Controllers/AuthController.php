@@ -14,6 +14,21 @@ class AuthController extends Controller
         return view('login');
     }
 
+    // Étape 1 (sans JS) : valide l'e-mail et renvoie vers l'étape 2 avec l'e-mail mémorisé
+    public function checkEmail(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'string', 'email'],
+        ], [
+            'email.required' => "L'e-mail est obligatoire.",
+            'email.*' => "L'e-mail n'est pas valide.",
+        ]);
+
+        return back()
+            ->onlyInput('email')
+            ->with('step', 2);
+    }
+
     // Connexion par login (e-mail) et mot de passe, pour un compte personnel ou business
     public function login(Request $request)
     {

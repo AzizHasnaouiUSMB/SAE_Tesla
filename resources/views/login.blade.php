@@ -3,10 +3,15 @@
 @section('title', 'Se connecter - Tesla')
 
 @section('content')
+@php
+    $erreurFormatEmail = $errors->first('email') === "L'e-mail est obligatoire." || $errors->first('email') === "L'e-mail n'est pas valide.";
+    $isStep2 = session('step') == 2 || $errors->has('password') || (old('email') && !$erreurFormatEmail);
+@endphp
+
 <div class="auth-box">
     {{-- Radios cachés pour la navigation entre les 2 étapes sans JS --}}
-    <input type="radio" name="login_step" id="nav-step-1" class="step-radio" {{ $errors->has('password') ? '' : 'checked' }}>
-    <input type="radio" name="login_step" id="nav-step-2" class="step-radio" {{ $errors->has('password') ? 'checked' : '' }}>
+    <input type="radio" name="login_step" id="nav-step-1" class="step-radio" {{ $isStep2 ? '' : 'checked' }}>
+    <input type="radio" name="login_step" id="nav-step-2" class="step-radio" {{ $isStep2 ? 'checked' : '' }}>
 
     <h1>Se connecter</h1>
 
@@ -29,12 +34,14 @@
                     required 
                     autofocus
                 >
-                @error('email')
-                    <span class="error-msg">{{ $message }}</span>
-                @enderror
+                @if($erreurFormatEmail)
+                    <span class="error-msg">{{ $errors->first('email') }}</span>
+                @endif
             </div>
 
-            <label for="nav-step-2" class="btn-step">Suivant</label>
+            <button type="submit" formaction="{{ route('login.email') }}" formnovalidate class="btn-step">
+                Suivant
+            </button>
 
             <div class="help-link-wrapper">
                 <a href="#" class="text-link">Vous avez des difficultés de connexion ?</a>
@@ -75,6 +82,11 @@
                 @error('password')
                     <span class="error-msg">{{ $message }}</span>
                 @enderror
+                @if(!$erreurFormatEmail)
+                    @error('email')
+                        <span class="error-msg">{{ $message }}</span>
+                    @enderror
+                @endif
             </div>
 
             <button type="submit" class="btn-primary">Se connecter</button>

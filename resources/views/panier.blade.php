@@ -1,4 +1,4 @@
-@extends('layouts.app')
+ @extends('layouts.app')
 
 @section('title', 'Panier | Tesla')
 
@@ -38,7 +38,8 @@
                     <span>Livraison estimée : {{ $motorisation->periodelivraisonprevue }}</span>
                     <a href="{{ route('commande.recapitulatif') }}">Voir la commande</a>
                 </div>
-                <span class="panier-prix">{{ number_format($motorisation->prixbase, 2, ',', ' ') }} €</span>
+                {{-- Prix avec les options choisies dans le configurateur --}}
+                <span class="panier-prix">{{ number_format(session('commande.prixtotal', $motorisation->prixbase), 2, ',', ' ') }} €</span>
                 <form action="{{ route('panier.vehicule.retirer') }}" method="POST">
                     @csrf
                     @method('DELETE')

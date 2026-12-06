@@ -1,11 +1,5 @@
 /* ===== Menu déroulant « Véhicules » ===== */
 
-/* Le header passe au-dessus du contenu de la page */
-header {
-    position: relative;
-    z-index: 100;
-}
-
 .menu-vehicules-bouton {
     color: #000000;
     text-decoration: none;
@@ -20,9 +14,7 @@ header {
     background-color: rgba(0, 0, 0, 0.05);
 }
 
-/* Panneau caché par défaut, sous toute la largeur du header.
-   Quand la souris quitte « Véhicules », il reste visible 0,3 s :
-   le temps de descendre jusqu'au panneau sans qu'il se ferme. */
+/* Panneau caché par défaut, sous toute la largeur du header */
 .menu-vehicules-panneau {
     visibility: hidden;
     transition: visibility 0s 0.3s;
@@ -35,24 +27,36 @@ header {
     box-shadow: 0 12px 24px rgba(0, 0, 0, 0.06);
 }
 
-/* Il s'affiche quand la souris passe sur « Véhicules » */
 .menu-vehicules:hover .menu-vehicules-panneau {
     visibility: visible;
     transition-delay: 0s;
 }
 
+/* Conteneur principal centré divisé en 2 zones (grille à gauche + liste à droite) */
+.menu-vehicules-conteneur {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 1320px;
+    margin: 0 auto;
+    gap: 56px;
+}
+
+/* Grille de gauche (4 véhicules par ligne) */
 .menu-vehicules-grille {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 220px)); /* 4 colonnes de 220px max, qui rétrécissent si besoin */
-    justify-content: center;
-    gap: 32px 48px;
+    grid-template-columns: repeat(4, minmax(0, 210px));
+    gap: 32px 36px;
     list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
 .menu-vehicules-item {
     display: flex;
     flex-direction: column;
     align-items: center;
+    text-align: center;
 }
 
 .menu-vehicules-item img {
@@ -74,18 +78,78 @@ header {
     margin-top: 4px;
 }
 
+/* Liens sous les voitures (Découvrir / Commander) — assombrissement au survol */
 .menu-vehicules-liens a {
     font-size: 14px;
+    font-weight: 400;
+    line-height: 1.2;
     color: #5c5e62;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
 }
 
 .menu-vehicules-liens a:hover {
-    color: #171a20;
+    color: #000000;
 }
 
-/* Écran étroit : 2 modèles par ligne */
+/* Colonne de droite avec le trait vertical gris et alignement à gauche */
+.menu-vehicules-liens-droite {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0 4px 48px;
+    border-left: 1px solid #e2e3e3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 16px;
+    min-width: 240px;
+}
+
+.menu-vehicules-liens-droite li {
+    width: 100%;
+    text-align: left;
+    line-height: 1.25;
+}
+
+/* Liens de la colonne de droite — assombrissement au survol */
+.menu-vehicules-liens-droite a {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #393c41;
+    text-decoration: none;
+    text-align: left;
+    transition: color 0.2s ease;
+}
+
+.menu-vehicules-liens-droite a:hover {
+    color: #000000;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1100px) {
+    .menu-vehicules-conteneur {
+        flex-direction: column;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .menu-vehicules-liens-droite {
+        border-left: none;
+        border-top: 1px solid #e2e3e3;
+        padding: 24px 0 0 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px 24px;
+    }
+}
+
 @media (max-width: 700px) {
     .menu-vehicules-grille {
-        grid-template-columns: repeat(2, minmax(0, 220px));
+        grid-template-columns: repeat(2, minmax(0, 210px));
     }
 }

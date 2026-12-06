@@ -21,6 +21,8 @@ header {
     align-items: center;
     padding: 16px 32px;
     background-color: #ffffff;
+    position: relative;
+    z-index: 100;
 }
 
 /* Logo Tesla toujours noir */
@@ -39,7 +41,8 @@ svg.title {
     display: block;
 }
 
-header ul {
+.nav-center,
+.nav-icons {
     display: flex;
     align-items: center;
     list-style: none;
@@ -49,11 +52,11 @@ header ul {
     gap: 24px;
 }
 
-/* Liens de la navbar toujours noirs (même visités) */
-.nav-center a,
-.nav-center a:visited,
-.nav-center a:hover,
-.nav-center a:active {
+/* Liens directs de la navbar uniquement (n'affecte pas le menu déroulant) */
+.nav-center > li > a,
+.nav-center > li > a:visited,
+.nav-center > li > a:hover,
+.nav-center > li > a:active {
     color: #000000;
     text-decoration: none;
     font-size: 18px;
@@ -63,7 +66,7 @@ header ul {
     transition: background-color 0.2s;
 }
 
-.nav-center a:hover {
+.nav-center > li > a:hover {
     background-color: rgba(0, 0, 0, 0.05);
 }
 

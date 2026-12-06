@@ -49,6 +49,7 @@ Route::delete('/panier/vehicule', [PanierController::class, 'retirerVehicule'])-
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login/email', [AuthController::class, 'checkEmail'])->name('login.email');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
     
     // Création d'un compte personnel (throttle:10,1 = 10 envois par minute maximum)
