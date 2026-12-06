@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CommandeController extends Controller
 {
@@ -115,6 +116,35 @@ class CommandeController extends Controller
             'pays' => Pays::orderBy('idpays')->get(),
             'indicatifs' => self::INDICATIFS,
         ]);
+    }
+
+        // Bouton « Télécharger le PDF » du récapitulatif : la configuration en PDF (tâche 13)
+    public function telechargerPdf()
+    {
+        $idMotorisation = session('commande.idmotorisation');
+
+        // Aucune configuration en cours : retour à l'accueil
+        if (!$idMotorisation) {
+            return redirect()->route('accueil');
+        }
+
+        $motorisation = Motorisation::findOrFail($idMotorisation);
+        $options = $this->optionsChoisies($motorisation, session('commande.options', []));
+
+        // dompdf lit les images sur le disque, pas par une URL
+        $image = $motorisation->image($options->firstWhere('typeoption', 'Couleur extérieure'));
+        $cheminImage = public_path(ltrim($image, '/'));
+
+        $pdf = Pdf::loadView('commande.pdf', [
+            'motorisation' => $motorisation,
+            'modele' => $motorisation->modele,
+            'image' => is_file($cheminImage) ? $cheminImage : null,
+            'options' => $options,
+            'prixTotal' => $this->prixTotal($motorisation, $options),
+            'abonnements' => $options->filter(fn ($o) => $o->pivot->tarification === 'Abonnement mensuel'),
+        ]);
+
+        return $pdf->download('configuration-' . Str::slug($motorisation->modele->nommodele . ' ' . $motorisation->nommotorisation) . '.pdf');
     }
 
     // Bouton « Commander et payer » d'un visiteur : on vérifie le formulaire, on crée le compte

@@ -75,6 +75,7 @@
 
         <a class="btn btn-gris" href="{{ $lienModifier }}">Modifier la configuration</a>
         <a class="btn btn-gris" href="{{ route('panier') }}">Voir le panier</a>
+        <a class="btn btn-gris" href="{{ route('commande.pdf') }}">Télécharger le PDF</a>
 
         {{-- Visiteur : il crée son compte ici, avec ses adresses et sa carte, avant de commander --}}
         @guest
