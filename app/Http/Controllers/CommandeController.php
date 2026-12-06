@@ -2,9 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Adresse;
+use App\Models\CarteBancaire;
+use App\Models\Client;
+use App\Models\ClientBusiness;
 use App\Models\Modele;
 use App\Models\Motorisation;
+use App\Models\Pays;
+use App\Models\Prospect;
+use App\Models\TypeAdresse;
+use App\Models\TypeCompte;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class CommandeController extends Controller
 {
@@ -21,6 +34,9 @@ class CommandeController extends Controller
 
     // Type d'option facultatif où un seul choix est possible à la fois
     const TYPE_EXCLUSIF = 'Aide à la conduite';
+
+    // Indicatifs téléphoniques proposés (les 5 pays de la table pays)
+    const INDICATIFS = ['FR' => '+33', 'BE' => '+32', 'CH' => '+41', 'LU' => '+352', 'DE' => '+49'];
 
     // Page /vehicules/{id}/commander : choix de la motorisation et des options
     public function configurer(Request $request, $id)
@@ -95,7 +111,229 @@ class CommandeController extends Controller
             'options' => $options,
             'prixTotal' => $this->prixTotal($motorisation, $options),
             'abonnements' => $options->filter(fn ($o) => $o->pivot->tarification === 'Abonnement mensuel'),
+            // Pour le formulaire du visiteur (compte, livraison, carte, facturation)
+            'pays' => Pays::orderBy('idpays')->get(),
+            'indicatifs' => self::INDICATIFS,
         ]);
+    }
+
+    // Bouton « Commander et payer » d'un visiteur : on vérifie le formulaire, on crée le compte
+    // (personnel ou business), ses adresses et sa carte, puis on le connecte
+    public function creerCompte(Request $request)
+    {
+        if (!session('commande.idmotorisation')) {
+            return redirect()->route('accueil');
+        }
+        if ($request->user()) {
+            return redirect()->route('commande.recapitulatif');
+        }
+
+        // Mise en forme avant vérification : e-mail en minuscules, TVA en majuscules,
+        // téléphone et numéro de carte sans espaces, points ni tirets
+        foreach ([
+            'email' => fn ($v) => Str::lower($v),
+            'email_confirmation' => fn ($v) => Str::lower($v),
+            'numerotva' => fn ($v) => Str::upper(preg_replace('/\s+/', '', $v)),
+            'telephone' => fn ($v) => preg_replace('/[\s.\-]+/', '', $v),
+            'carte_numero' => fn ($v) => preg_replace('/[\s\-]+/', '', $v),
+        ] as $champ => $nettoyer) {
+            if (is_string($request->input($champ))) {
+                $request->merge([$champ => $nettoyer($request->input($champ))]);
+            }
+        }
+
+        $business = $request->input('typecompte') === 'Business';
+        // Case « Identique à l'adresse de livraison » (proposée aux comptes business)
+        $identique = $business && $request->boolean('facturation_identique');
+        $annee = (int) date('Y');
+
+        $regles = [
+            'typecompte' => ['required', 'in:Personnel,Business'],
+            'prenom' => ['required', 'string', 'max:50'],
+            'nom' => ['required', 'string', 'max:50'],
+            'email' => ['bail', 'required', 'string', 'email', 'max:100', 'confirmed', function ($champ, $valeur, $erreur) {
+                $existe = Client::whereHas('prospect', fn ($prospect) => $prospect->where('email', $valeur))->exists();
+                if ($existe) {
+                    $erreur('Un compte existe déjà avec cet e-mail : connectez-vous.');
+                }
+            }],
+            // Mêmes exigences que sur la page « Créer un compte » (bcrypt ignore tout après 72 octets)
+            'password' => ['bail', 'required', 'string', 'regex:/^(?=.*[0-9])(?=.*[a-zA-Z])(?=.*[^a-zA-Z0-9]).{8,}$/u',
+                function ($champ, $valeur, $erreur) {
+                    if (strlen($valeur) > 72) {
+                        $erreur('Le mot de passe est trop long.');
+                    }
+                }, 'confirmed'],
+            'indicatif' => ['required', 'in:' . implode(',', array_keys(self::INDICATIFS))],
+            'telephone' => ['bail', 'required', 'string', 'regex:/^[0-9]{6,12}$/'],
+            'carte_titulaire' => ['required', 'string', 'max:100'],
+            'carte_numero' => ['bail', 'required', 'string', 'regex:/^[0-9]{13,19}$/', function ($champ, $valeur, $erreur) {
+                if (!$this->numeroCarteValide($valeur)) {
+                    $erreur("Le numéro de carte n'est pas valide.");
+                }
+            }],
+            'carte_mois' => ['bail', 'required', 'integer', 'between:1,12', function ($champ, $valeur, $erreur) use ($request, $annee) {
+                if ((int) $request->input('carte_annee') === $annee && (int) $valeur < (int) date('n')) {
+                    $erreur('La carte est expirée.');
+                }
+            }],
+            'carte_annee' => ['required', 'integer', 'between:' . $annee . ',' . ($annee + 15)],
+            'carte_cvv' => ['required', 'string', 'regex:/^[0-9]{3,4}$/'],
+        ] + $this->reglesAdresse('livraison');
+
+        if (!$identique) {
+            $regles += $this->reglesAdresse('facturation');
+        }
+        if ($business) {
+            $regles['nomentreprise'] = ['required', 'string', 'max:100'];
+            $regles['numerotva'] = ['bail', 'required', 'string', 'regex:/^[A-Z]{2}[A-Z0-9]{2,13}$/', function ($champ, $valeur, $erreur) {
+                if (ClientBusiness::where('numerotva', $valeur)->exists()) {
+                    $erreur('Ce numéro de TVA est déjà utilisé par un autre compte.');
+                }
+            }];
+        }
+
+        $donnees = $request->validate($regles, [
+            'typecompte.*' => 'Choisissez un compte personnel ou business.',
+            'nomentreprise.required' => "Le nom de l'entreprise est obligatoire.",
+            'nomentreprise.*' => "Le nom de l'entreprise ne doit pas dépasser 100 caractères.",
+            'numerotva.required' => 'Le numéro de TVA est obligatoire.',
+            'numerotva.*' => "Le numéro de TVA n'est pas valide (exemple : FRAA123456789).",
+            'prenom.required' => 'Le prénom est obligatoire.',
+            'prenom.*' => 'Le prénom ne doit pas dépasser 50 caractères.',
+            'nom.required' => 'Le nom est obligatoire.',
+            'nom.*' => 'Le nom ne doit pas dépasser 50 caractères.',
+            'email.required' => "L'adresse e-mail est obligatoire.",
+            'email.max' => "L'adresse e-mail ne doit pas dépasser 100 caractères.",
+            'email.confirmed' => 'Les deux adresses e-mail sont différentes.',
+            'email.*' => "L'adresse e-mail n'est pas valide.",
+            'password.required' => 'Le mot de passe est obligatoire.',
+            'password.confirmed' => 'Les deux mots de passe sont différents.',
+            'password.*' => 'Le mot de passe ne respecte pas les exigences.',
+            'indicatif.*' => 'Choisissez un indicatif de la liste.',
+            'telephone.required' => 'Le numéro de téléphone est obligatoire.',
+            'telephone.*' => "Le numéro de téléphone n'est pas valide.",
+            '*.ligne1.required' => "L'adresse est obligatoire.",
+            '*.ligne1.*' => "L'adresse ne doit pas dépasser 100 caractères.",
+            '*.ligne2.*' => "La ligne 2 de l'adresse ne doit pas dépasser 100 caractères.",
+            '*.ville.required' => 'La ville est obligatoire.',
+            '*.ville.*' => 'La ville ne doit pas dépasser 30 caractères.',
+            '*.codepostal.required' => 'Le code postal est obligatoire.',
+            '*.codepostal.*' => 'Le code postal doit contenir 4 ou 5 chiffres.',
+            '*.departement.required' => 'Le département est obligatoire.',
+            '*.departement.*' => 'Le département ne doit pas dépasser 100 caractères.',
+            '*.idpays.*' => 'Choisissez un pays de la liste.',
+            'carte_titulaire.required' => 'Le nom figurant sur la carte est obligatoire.',
+            'carte_titulaire.*' => 'Le nom figurant sur la carte ne doit pas dépasser 100 caractères.',
+            'carte_numero.required' => 'Le numéro de la carte est obligatoire.',
+            'carte_numero.*' => "Le numéro de carte n'est pas valide.",
+            'carte_mois.*' => "Choisissez le mois d'expiration.",
+            'carte_annee.*' => "Choisissez l'année d'expiration.",
+            'carte_cvv.required' => 'Le code CVV est obligatoire.',
+            'carte_cvv.*' => 'Le code CVV doit contenir 3 ou 4 chiffres.',
+        ]);
+
+        try {
+            $client = DB::transaction(function () use ($donnees, $business, $identique) {
+                // Un prospect (ex. demande d'essai) a déjà une ligne : on la réutilise, car l'e-mail est unique
+                $prospect = Prospect::where('email', $donnees['email'])->first() ?? new Prospect();
+                $prospect->email = $donnees['email'];
+                $prospect->prenomprospect = $donnees['prenom'];
+                $prospect->nomprospect = $donnees['nom'];
+                $prospect->numtel = $this->numeroTelephone($donnees['indicatif'], $donnees['telephone']);
+                $prospect->save();
+
+                $client = new Client();
+                $client->idprospect = $prospect->idprospect;
+                $client->idtypecompte = TypeCompte::where('libelletypecompte', $donnees['typecompte'])->firstOrFail()->idtypecompte;
+                $client->mdphash = Hash::make($donnees['password']); // jamais le mot de passe en clair
+                $client->auth2fa = false;
+                $client->save();
+
+                if ($business) {
+                    $entreprise = new ClientBusiness();
+                    $entreprise->idprospect = $client->idprospect;
+                    $entreprise->nomentreprise = $donnees['nomentreprise'];
+                    $entreprise->numerotva = $donnees['numerotva'];
+                    $entreprise->save();
+                }
+
+                // Les types d'adresse ont les mêmes libellés que les types de compte (Personnel, Business)
+                $idTypeAdresse = TypeAdresse::where('libelletypeadresse', $donnees['typecompte'])->firstOrFail()->idtypeadresse;
+                foreach ($identique ? ['livraison'] : ['livraison', 'facturation'] as $role) {
+                    $adresse = new Adresse();
+                    $adresse->forceFill($donnees[$role]);
+                    $adresse->idtypeadresse = $idTypeAdresse;
+                    $adresse->save();
+                    $client->adresses()->attach($adresse->idadresse);
+                }
+
+                // Carte : seulement le titulaire, les 4 derniers chiffres et la date d'expiration.
+                // Le numéro complet et le CVV ne sont enregistrés nulle part.
+                $carte = new CarteBancaire();
+                $carte->idprospect = $client->idprospect;
+                $carte->nomtitulaire = $donnees['carte_titulaire'];
+                $carte->numerocb = substr($donnees['carte_numero'], -4);
+                $carte->moisexpiration = (int) $donnees['carte_mois'];
+                $carte->anneeexpiration = (int) $donnees['carte_annee'];
+                $carte->save();
+
+                return $client;
+            });
+        } catch (UniqueConstraintViolationException $e) {
+            // Le compte vient d'être créé par une autre requête (ex. double clic sur le bouton)
+            return back()
+                ->withErrors(['email' => 'Un compte existe déjà avec cet e-mail ou ce numéro de TVA.'])
+                ->withInput($request->except(['password', 'password_confirmation', 'carte_numero', 'carte_cvv']));
+        }
+
+        Auth::login($client);
+
+        return redirect()->route('commande.recapitulatif')->with('message', 'Votre compte a été créé.');
+    }
+
+    // Règles d'une adresse du formulaire (champs livraison[...] ou facturation[...]),
+    // les mêmes que pour une adresse du compte
+    private function reglesAdresse(string $prefixe): array
+    {
+        return [
+            $prefixe . '.ligne1' => ['bail', 'required', 'string', 'max:100'],
+            $prefixe . '.ligne2' => ['bail', 'nullable', 'string', 'max:100'],
+            $prefixe . '.ville' => ['bail', 'required', 'string', 'max:30'],
+            // 4 ou 5 chiffres dans les 5 pays proposés
+            $prefixe . '.codepostal' => ['bail', 'required', 'string', 'regex:/^[0-9]{4,5}$/'],
+            $prefixe . '.departement' => ['bail', 'required', 'string', 'max:100'],
+            $prefixe . '.idpays' => ['bail', 'required', 'integer', 'in:' . Pays::pluck('idpays')->implode(',')],
+        ];
+    }
+
+    // Même format que dans la base : « +33 6 12 34 56 78 » (le 0 du début est retiré)
+    private function numeroTelephone(string $pays, string $numero): string
+    {
+        $numero = ltrim($numero, '0');
+        if (strlen($numero) === 9) {
+            $numero = $numero[0] . ' ' . implode(' ', str_split(substr($numero, 1), 2));
+        }
+
+        return self::INDICATIFS[$pays] . ' ' . $numero;
+    }
+
+    // Algorithme de Luhn : repère une faute de frappe dans un numéro de carte
+    private function numeroCarteValide(string $numero): bool
+    {
+        $somme = 0;
+        foreach (str_split(strrev($numero)) as $i => $chiffre) {
+            $chiffre = (int) $chiffre;
+            if ($i % 2 === 1) {
+                $chiffre *= 2;
+                if ($chiffre > 9) {
+                    $chiffre -= 9;
+                }
+            }
+            $somme += $chiffre;
+        }
+
+        return $somme % 10 === 0;
     }
 
     // Garde seulement les options vraiment proposées pour cette motorisation.

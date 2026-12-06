@@ -38,6 +38,8 @@ Route::get('/vehicules/{id}', [ModeleController::class, 'show'])->whereNumber('i
 Route::get('/vehicules/{id}/commander', [CommandeController::class, 'configurer'])->whereNumber('id')->name('commande.configurer');
 Route::post('/commande', [CommandeController::class, 'demarrer'])->name('commande.demarrer');
 Route::get('/commande', [CommandeController::class, 'recapitulatif'])->name('commande.recapitulatif');
+// Visiteur : création du compte (personnel ou business), des adresses et de la carte depuis la commande
+Route::post('/commande/compte', [CommandeController::class, 'creerCompte'])->middleware('throttle:10,1')->name('commande.compte');
 
 // Réservation d'un essai (throttle:10,1 = 10 envois par minute maximum)
 Route::get('/essai', [EssaiController::class, 'formulaire'])->name('essai');

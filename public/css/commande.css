@@ -591,3 +591,142 @@ body {
 .recap-panneau .btn + .btn {
     margin-top: 12px;
 }
+
+/* --- Formulaire du visiteur : compte, livraison, carte bancaire, facturation --- */
+.recap-message {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.commande-form {
+    margin-top: 16px;
+}
+
+.commande-form h2 {
+    margin-bottom: 12px;
+    color: #171a20;
+}
+
+.commande-aide,
+.commande-champ small {
+    display: block;
+    font-size: 12px;
+    line-height: 18px;
+    color: #5c5e62;
+}
+
+.commande-aide a {
+    color: #171a20;
+}
+
+.commande-types {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0 16px 16px;
+}
+
+.commande-types label,
+.commande-case {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    color: #393c41;
+    cursor: pointer;
+}
+
+.commande-types input,
+.commande-case input {
+    width: 20px;
+    height: 20px;
+    accent-color: #171a20;
+}
+
+.commande-case {
+    margin: 12px 0 20px;
+}
+
+.commande-champ {
+    margin-bottom: 20px;
+}
+
+.commande-champ label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: #5c5e62;
+}
+
+/* Champs gris sans bordure, comme sur tesla.com */
+.commande-champ input,
+.commande-champ select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: #f4f4f4;
+    font: inherit;
+    color: #171a20;
+}
+
+.commande-champ input:focus,
+.commande-champ select:focus {
+    outline: none;
+    border-color: #8e8e8e;
+}
+
+.commande-champ small {
+    margin-top: 6px;
+}
+
+/* Indicatif du pays à gauche, numéro à droite */
+.commande-telephone {
+    display: flex;
+    gap: 12px;
+}
+
+.commande-telephone select {
+    width: 110px;
+}
+
+.commande-erreur {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #b74134;
+}
+
+/* Libellé gardé pour les lecteurs d'écran seulement */
+.commande-champ .commande-cache {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+/* Blocs réservés au compte business, et adresse de facturation cachée si « Identique » est cochée */
+.commande-form .commande-si-business,
+.commande-form:has(#type-business:checked):has(#facturation-identique:checked) .commande-facturation {
+    display: none;
+}
+
+.commande-form:has(#type-business:checked) div.commande-si-business {
+    display: block;
+}
+
+.commande-form:has(#type-business:checked) label.commande-si-business {
+    display: flex;
+}
+
+.commande-form .btn {
+    width: 100%;
+    margin-top: 12px;
+    border: none;
+    cursor: pointer;
+}

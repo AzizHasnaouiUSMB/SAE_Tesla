@@ -34,6 +34,10 @@
         <h1>Votre {{ $modele->nommodele }}</h1>
         <p class="recap-livraison">Livraison estimée : {{ $motorisation->periodelivraisonprevue }}</p>
 
+        @if (session('message'))
+            <p class="recap-message">{{ session('message') }}</p>
+        @endif
+
         <h2>Récapitulatif</h2>
         <ul class="recap-lignes">
             <li>
@@ -71,6 +75,11 @@
 
         <a class="btn btn-gris" href="{{ $lienModifier }}">Modifier la configuration</a>
         <a class="btn btn-gris" href="{{ route('panier') }}">Voir le panier</a>
+
+        {{-- Visiteur : il crée son compte ici, avec ses adresses et sa carte, avant de commander --}}
+        @guest
+            @include('commande._compte')
+        @endguest
     </div>
 </div>
 @endsection

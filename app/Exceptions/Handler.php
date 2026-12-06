@@ -16,6 +16,9 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        // Carte bancaire : jamais gardée dans la session, même après une erreur de saisie
+        'carte_numero',
+        'carte_cvv',
     ];
 
     /**
