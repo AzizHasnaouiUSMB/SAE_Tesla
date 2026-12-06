@@ -71,6 +71,11 @@
                 <button type="button" class="galerie-fleche" data-galerie="1" aria-label="Photo suivante">&rsaquo;</button>
             </div>
         @endif
+
+        {{-- Bouton « Essais » en bas à gauche, comme sur Tesla (seulement pour les modèles qu'on peut essayer) --}}
+        @if ($modele->essaipossible)
+            <a class="config-essai" href="{{ route('essai', ['modele' => $modele->idmodele, 'motorisation' => $choisie->idmotorisation]) }}">Essais</a>
+        @endif
     </div>
 
     {{-- À droite : motorisation puis options --}}

@@ -1,0 +1,332 @@
+/* ===== Réservation d'un essai (style tesla.com/drive) ===== */
+
+body {
+    background: #ffffff;
+    padding-bottom: 80px; /* place pour la barre fixe du bas */
+}
+
+.essai {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px 40px;
+    color: #171a20;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.essai-entete {
+    padding: 48px 0 32px;
+    text-align: center;
+}
+
+.essai-entete h1 {
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 48px;
+}
+
+.essai-entete p {
+    margin-top: 8px;
+    color: #393c41;
+}
+
+/* Message d'erreur du formulaire */
+.essai-erreurs {
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    border-radius: 4px;
+    background: #fdecea;
+    color: #8a1c13;
+}
+
+.essai-erreurs ul {
+    margin: 8px 0 0 20px;
+}
+
+/* Chaque bloc : formulaire à gauche, image ou plan à droite */
+.essai-bloc {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+    padding: 32px 0 56px;
+}
+
+.essai-bloc h2 {
+    margin-bottom: 16px;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 32px;
+}
+
+.essai-aide {
+    margin: -8px 0 16px;
+    font-size: 13px;
+    color: #5c5e62;
+}
+
+/* Cartes cliquables (modèles et centres) : le bouton radio est caché */
+.essai-carte {
+    position: relative;
+    display: block;
+    margin-bottom: 12px;
+    cursor: pointer;
+}
+
+.essai-carte input,
+.essai-pilule input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.essai-carte > span {
+    display: block;
+    padding: 16px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #d0d1d2;
+    color: #5c5e62;
+}
+
+.essai-carte strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 24px;
+}
+
+.essai-carte small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.essai-carte input:checked + span {
+    box-shadow: inset 0 0 0 1px #8e8e8e;
+    background: #f4f4f4;
+    color: #171a20;
+}
+
+.essai-carte input:focus-visible + span {
+    outline: 2px solid #3e6ae1;
+}
+
+/* Versions : visibles seulement sous le modèle coché */
+.essai-versions {
+    display: none;
+    margin: 4px 0 20px;
+}
+
+.essai-modele:has(> .essai-carte input:checked) .essai-versions {
+    display: block;
+}
+
+.essai-versions p {
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #393c41;
+}
+
+.essai-versions small {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #5c5e62;
+}
+
+.essai-pilules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.essai-pilule {
+    position: relative;
+    cursor: pointer;
+}
+
+.essai-pilule span {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #d0d1d2;
+    font-size: 13px;
+    color: #393c41;
+}
+
+.essai-pilule input:checked + span {
+    box-shadow: inset 0 0 0 1px #171a20;
+    background: #f4f4f4;
+    color: #171a20;
+    font-weight: 500;
+}
+
+.essai-pilule input:focus-visible + span {
+    outline: 2px solid #3e6ae1;
+}
+
+/* Liste des centres : défile si elle est longue */
+.essai-centres {
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* Champs (date, horaire, nom, e-mail...) sur 2 colonnes */
+.essai-champs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.essai-champs label span {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #5c5e62;
+}
+
+.essai-champs input,
+.essai-champs select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 4px;
+    background: #eeeeee;
+    font: inherit;
+    color: #171a20;
+}
+
+.essai-champs input:focus,
+.essai-champs select:focus {
+    outline: 2px solid #3e6ae1;
+}
+
+/* Partie droite : photo du modèle ou plan */
+.essai-visuel img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.essai-visuel iframe {
+    width: 100%;
+    height: 420px;
+    border: 0;
+    border-radius: 8px;
+}
+
+.essai-visuel-voiture img {
+    aspect-ratio: auto;
+    object-fit: contain;
+}
+
+/* Barre fixe du bas */
+.essai-barre {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    height: 80px;
+    padding: 0 32px;
+    background: #ffffff;
+    box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.08);
+}
+
+.essai-barre strong {
+    display: block;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+}
+
+.essai-barre span {
+    font-size: 13px;
+    color: #393c41;
+}
+
+.essai-barre .btn {
+    min-width: 140px;
+    border: none;
+    cursor: pointer;
+}
+
+/* --- Page de confirmation --- */
+.essai-confirmation {
+    padding-bottom: 64px;
+}
+
+.essai-resume {
+    list-style: none;
+}
+
+.essai-resume li {
+    padding: 16px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.essai-resume span {
+    display: block;
+    font-size: 13px;
+    color: #5c5e62;
+}
+
+.essai-resume strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 17px;
+    font-weight: 500;
+}
+
+.essai-resume small {
+    display: block;
+    color: #5c5e62;
+}
+
+.essai-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+}
+
+.btn-gris {
+    background: #f4f4f4;
+    color: #171a20;
+}
+
+/* Téléphone : une seule colonne */
+@media (max-width: 800px) {
+    .essai {
+        padding: 0 16px 40px;
+    }
+
+    .essai-bloc,
+    .essai-champs {
+        grid-template-columns: 1fr;
+    }
+
+    .essai-visuel-voiture {
+        display: none;
+    }
+
+    .essai-barre {
+        padding: 0 16px;
+    }
+
+    .essai-barre span {
+        display: none;
+    }
+}

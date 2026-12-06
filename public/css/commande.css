@@ -87,6 +87,24 @@ body {
     background: #171a20;
 }
 
+/* Bouton « Essais » posé en bas à gauche de la photo */
+.config-essai {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    padding: 10px 18px;
+    border-radius: 4px;
+    background: #393c41;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.config-essai:hover {
+    background: #171a20;
+}
+
 /* --- Partie droite : panneau de choix (défile si trop long) --- */
 /* Mesures reprises du configurateur tesla.com (colonne de 408px, marges de 24px) */
 .config-panneau,

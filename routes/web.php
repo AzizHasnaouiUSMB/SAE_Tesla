@@ -10,6 +10,7 @@ use App\Http\Controllers\ModeleController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\AccessoireController;
 use App\Http\Controllers\PanierController;
+use App\Http\Controllers\EssaiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,6 +38,11 @@ Route::get('/vehicules/{id}', [ModeleController::class, 'show'])->whereNumber('i
 Route::get('/vehicules/{id}/commander', [CommandeController::class, 'configurer'])->whereNumber('id')->name('commande.configurer');
 Route::post('/commande', [CommandeController::class, 'demarrer'])->name('commande.demarrer');
 Route::get('/commande', [CommandeController::class, 'recapitulatif'])->name('commande.recapitulatif');
+
+// Réservation d'un essai (throttle:10,1 = 10 envois par minute maximum)
+Route::get('/essai', [EssaiController::class, 'formulaire'])->name('essai');
+Route::post('/essai', [EssaiController::class, 'reserver'])->middleware('throttle:10,1')->name('essai.reserver');
+Route::get('/essai/confirmation', [EssaiController::class, 'confirmation'])->name('essai.confirmation');
 
 // Accessoires et panier (le panier est gardé dans la session, même sans être connecté)
 Route::get('/accessoires', [AccessoireController::class, 'index'])->name('accessoires');

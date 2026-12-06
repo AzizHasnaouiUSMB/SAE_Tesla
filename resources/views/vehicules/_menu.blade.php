@@ -31,7 +31,7 @@
 
             {{-- COLONNE DROITE : Liens rapides séparés par un trait vertical --}}
             <ul class="menu-vehicules-liens-droite">
-                <li><a href="#">Essais</a></li>
+                <li><a href="{{ route('essai') }}">Essais</a></li>
                 <li><a href="#">Reprise</a></li>
                 <li><a href="#">Rapport sur la sécurité des véhicules</a></li>
                 <li><a href="#">Planificateur de voyage</a></li>
