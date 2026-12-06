@@ -19,7 +19,8 @@ class AccountController extends Controller
         return view('compte', ['client' => $client]);
     }
 
-    // Formulaire de modification du profil (nom, e-mail, téléphone)
+    // Formulaire de modification du profil (e-mail, téléphone).
+    // Le prénom et le nom ne sont pas modifiables : ils sont seulement affichés.
     public function modifier(Request $request)
     {
         return view('compte.profil', ['prospect' => $request->user()->prospect]);
@@ -35,8 +36,6 @@ class AccountController extends Controller
         $emailChange = $request->input('email') !== $prospect->email;
 
         $regles = [
-            'prenom' => ['bail', 'required', 'string', 'max:50'],
-            'nom' => ['bail', 'required', 'string', 'max:50'],
             'email' => ['bail', 'required', 'string', 'email', 'max:100', function ($champ, $valeur, $erreur) use ($prospect) {
                 $dejaPris = Prospect::where('email', $valeur)->where('idprospect', '<>', $prospect->idprospect)->exists();
                 if ($dejaPris) {
@@ -52,10 +51,6 @@ class AccountController extends Controller
         }
 
         $donnees = $request->validate($regles, [
-            'prenom.required' => 'Le prénom est obligatoire.',
-            'prenom.*' => 'Le prénom ne doit pas dépasser 50 caractères.',
-            'nom.required' => 'Le nom est obligatoire.',
-            'nom.*' => 'Le nom ne doit pas dépasser 50 caractères.',
             'email.required' => "L'e-mail est obligatoire.",
             'email.max' => "L'e-mail ne doit pas dépasser 100 caractères.",
             'email.string' => "L'e-mail n'est pas valide.",
@@ -65,8 +60,6 @@ class AccountController extends Controller
             'current_password.*' => 'Le mot de passe est incorrect.',
         ]);
 
-        $prospect->prenomprospect = $donnees['prenom'];
-        $prospect->nomprospect = $donnees['nom'];
         $prospect->email = $donnees['email'];
         $prospect->numtel = $donnees['telephone'] ?? null;
 

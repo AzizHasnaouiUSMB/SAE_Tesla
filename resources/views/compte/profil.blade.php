@@ -16,9 +16,13 @@
         @csrf
         @method('PUT')
 
+        {{-- Le prénom et le nom ne sont pas modifiables --}}
+        <dl class="compte-formulaire-fixe">
+            <div><dt>Prénom</dt><dd>{{ $prospect->prenomprospect }}</dd></div>
+            <div><dt>Nom</dt><dd>{{ $prospect->nomprospect }}</dd></div>
+        </dl>
+
         @foreach ([
-            ['prenom', 'Prénom', 'text', $prospect->prenomprospect, 50, true],
-            ['nom', 'Nom', 'text', $prospect->nomprospect, 50, true],
             ['email', 'E-mail', 'email', $prospect->email, 100, true],
             ['telephone', 'Téléphone (facultatif)', 'tel', $prospect->numtel, 20, false],
         ] as [$nom, $libelle, $type, $valeur, $max, $obligatoire])

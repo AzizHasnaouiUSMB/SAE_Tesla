@@ -167,3 +167,8 @@ a.compte-bouton {
     display: flex;
     gap: 12px;
 }
+
+/* Prénom et nom affichés sans champ de saisie dans le formulaire du profil */
+.compte-formulaire-fixe {
+    margin-bottom: 20px;
+}

@@ -39,7 +39,7 @@ class ModificationCompteTest extends TestCase
     private function profil(array $champs = []): array
     {
         return array_merge([
-            'prenom' => 'Camille', 'nom' => 'Test', 'email' => 'modif-' . self::ID . '@example.com', 'telephone' => '0600000000',
+            'email' => 'modif-' . self::ID . '@example.com', 'telephone' => '0600000000',
         ], $champs);
     }
 
@@ -76,15 +76,29 @@ class ModificationCompteTest extends TestCase
         $this->get('/compte/adresses/ajouter')->assertOk()->assertSee('Luxembourg');
     }
 
-    public function test_modifier_nom_et_telephone_sans_mot_de_passe(): void
+    public function test_modifier_le_telephone_sans_mot_de_passe(): void
     {
         $this->actingAs($this->creerClient())
-            ->put('/compte/profil', $this->profil(['prenom' => 'Alex', 'nom' => 'Nouveau', 'telephone' => '']))
+            ->put('/compte/profil', $this->profil(['telephone' => '']))
+            ->assertRedirect('/compte')->assertSessionHasNoErrors();
+
+        $this->assertNull(DB::table('db_SAE.prospect')->where('idprospect', self::ID)->value('numtel'));
+        $this->get('/compte')->assertSee('Votre profil a été mis à jour.')->assertSee('Non renseigné');
+    }
+
+    public function test_le_prenom_et_le_nom_ne_sont_pas_modifiables(): void
+    {
+        $this->actingAs($this->creerClient());
+
+        // Le formulaire les affiche sans champ de saisie
+        $this->get('/compte/profil')->assertSee('Camille')->assertDontSee('name="prenom"', false)->assertDontSee('name="nom"', false);
+
+        // Même envoyés à la main, ils sont ignorés
+        $this->put('/compte/profil', $this->profil(['prenom' => 'Alex', 'nom' => 'Nouveau', 'telephone' => '0700000000']))
             ->assertRedirect('/compte')->assertSessionHasNoErrors();
 
         $ligne = DB::table('db_SAE.prospect')->where('idprospect', self::ID)->first();
-        $this->assertSame(['Alex', 'Nouveau', null], [$ligne->prenomprospect, $ligne->nomprospect, $ligne->numtel]);
-        $this->get('/compte')->assertSee('Votre profil a été mis à jour.')->assertSee('Non renseigné');
+        $this->assertSame(['Camille', 'Test', '0700000000'], [$ligne->prenomprospect, $ligne->nomprospect, $ligne->numtel]);
     }
 
     public function test_changer_d_email_puis_se_reconnecter_avec_le_nouveau(): void
@@ -135,10 +149,10 @@ class ModificationCompteTest extends TestCase
     {
         $this->actingAs($this->creerClient());
 
-        $this->put('/compte/profil', ['prenom' => '', 'nom' => str_repeat('a', 51), 'email' => 'pas-un-email', 'telephone' => 'abc'])
-            ->assertSessionHasErrors(['prenom', 'nom', 'email', 'telephone']);
-        $this->put('/compte/profil', ['prenom' => ['x'], 'nom' => ['x'], 'email' => ['x'], 'telephone' => ['x']])
-            ->assertSessionHasErrors(['prenom', 'nom', 'email', 'telephone']);
+        $this->put('/compte/profil', ['email' => 'pas-un-email', 'telephone' => 'abc'])
+            ->assertSessionHasErrors(['email', 'telephone']);
+        $this->put('/compte/profil', ['email' => ['x'], 'telephone' => ['x']])
+            ->assertSessionHasErrors(['email', 'telephone']);
     }
 
     public function test_impossible_de_modifier_un_autre_champ(): void
