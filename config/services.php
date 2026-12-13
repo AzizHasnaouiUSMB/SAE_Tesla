@@ -31,4 +31,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Tâche 19 : paiement de l'acompte avec Stripe Checkout (clé secrète du mode test : sk_test_...)
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+    ],
+
+    // Tâche 20 : connexion avec un compte Google (identifiants OAuth de la Google Cloud Console)
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    ],
+
 ];

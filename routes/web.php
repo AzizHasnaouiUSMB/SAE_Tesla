@@ -12,6 +12,8 @@ use App\Http\Controllers\AccessoireController;
 use App\Http\Controllers\PanierController;
 use App\Http\Controllers\BoutiqueController;
 use App\Http\Controllers\EssaiController;
+use App\Http\Controllers\AcompteController;
+use App\Http\Controllers\GoogleController;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,6 +71,10 @@ Route::middleware('guest')->group(function () {
     // Création d'un compte personnel (throttle:10,1 = 10 envois par minute maximum)
     Route::get('/register', [InscriptionController::class, 'formulaire'])->name('register');
     Route::post('/register', [InscriptionController::class, 'creer'])->middleware('throttle:10,1')->name('register.post');
+
+    // Connexion avec un compte Google (tâche 20)
+    Route::get('/auth/google', [GoogleController::class, 'rediriger'])->middleware('throttle:10,1')->name('auth.google');
+    Route::get('/auth/google/retour', [GoogleController::class, 'retour'])->middleware('throttle:10,1')->name('auth.google.retour');
 });
 
 // Espace compte accessible uniquement si CONNECTÉ
@@ -85,6 +91,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/compte/adresses', [AdresseController::class, 'creer'])->name('account.adresse.creer');
     Route::get('/compte/adresses/{id}', [AdresseController::class, 'modifier'])->whereNumber('id')->name('account.adresse.modifier');
     Route::put('/compte/adresses/{id}', [AdresseController::class, 'enregistrer'])->whereNumber('id')->name('account.adresse.enregistrer');
+
+    // Paiement de l'acompte du véhicule : carte bancaire (tâche 16) ou Stripe (tâche 19)
+    Route::post('/commande/acompte', [AcompteController::class, 'payer'])->middleware('throttle:10,1')->name('commande.acompte');
+    Route::get('/commande/acompte/stripe', [AcompteController::class, 'retourStripe'])->name('commande.acompte.stripe');
+    Route::get('/commande/confirmation/{id}', [AcompteController::class, 'confirmation'])->whereNumber('id')->name('commande.confirmation');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

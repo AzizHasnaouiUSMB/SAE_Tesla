@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Modele extends Model
@@ -19,5 +20,13 @@ class Modele extends Model
     public function motorisations(): HasMany
     {
         return $this->hasMany(Motorisation::class, 'idmodele', 'idmodele');
+    }
+
+    // Types de financement proposés pour ce modèle (table etre_propose),
+    // avec le type de compte (Personnel / Business) auquel ils s'adressent
+    public function financements(): BelongsToMany
+    {
+        return $this->belongsToMany(TypeFinancement::class, 'db_SAE.etre_propose', 'idmodele', 'idtypefinancement')
+            ->withPivot('idtypecompte');
     }
 }

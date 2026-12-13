@@ -21,6 +21,7 @@
     $lienModifier = route('commande.configurer', $modele->idmodele) . '?' . http_build_query([
         'motorisation' => $motorisation->idmotorisation,
         'options' => $options->pluck('idoption')->all(),
+        'financement' => $financement['valeur'],
     ]);
 @endphp
 
@@ -70,6 +71,12 @@
             @endif
         </ul>
 
+        {{-- Mode de financement choisi dans le configurateur --}}
+        <p class="recap-financement">
+            <span>Mode de financement</span>
+            <strong>{{ $financement['compte']->libelletypecompte }} : {{ $financement['libelle'] }}</strong>
+        </p>
+
         {{-- Le sujet précise : acompte de 250 € à payer pour réserver, déduit du prix du véhicule --}}
         <p class="recap-acompte">Acompte de réservation : 250 € (déduit du prix du véhicule)</p>
 
@@ -81,6 +88,11 @@
         @guest
             @include('commande._compte')
         @endguest
+
+        {{-- Client connecté : il paie l'acompte pour réserver son véhicule --}}
+        @auth
+            @include('commande._acompte')
+        @endauth
     </div>
 </div>
 @endsection

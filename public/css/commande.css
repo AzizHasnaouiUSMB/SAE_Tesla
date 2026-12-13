@@ -128,6 +128,30 @@ body {
 }
 
 /* Bandeau gris du mode de paiement */
+.config-financement {
+    display: block;
+    margin-bottom: 16px;
+}
+
+.config-financement span {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    color: #5c5e62;
+}
+
+.config-financement select {
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 4px;
+    background: #f4f4f4;
+    font: inherit;
+    font-weight: 500;
+    color: #171a20;
+    cursor: pointer;
+}
+
 .config-paiement {
     margin-bottom: 16px;
     padding: 10px 16px;
@@ -729,4 +753,77 @@ body {
     margin-top: 12px;
     border: none;
     cursor: pointer;
+}
+
+/* Récapitulatif : mode de financement choisi */
+.recap-financement {
+    margin: 16px 0;
+    padding: 10px 16px;
+    border-radius: 4px;
+    background: #f4f4f4;
+}
+
+.recap-financement span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #5c5e62;
+}
+
+.recap-financement strong {
+    font-weight: 500;
+}
+
+/* --- Paiement de l'acompte (client connecté) : blocs affichés selon le choix --- */
+.acompte-form .acompte-nouvelle,
+.acompte-form .acompte-stripe,
+.acompte-form:has(#mode-stripe:checked) .acompte-carte {
+    display: none;
+}
+
+.acompte-form:has(#carte-nouvelle:checked) .acompte-nouvelle,
+.acompte-form:has(#mode-stripe:checked) .acompte-stripe {
+    display: block;
+}
+
+.acompte-form .acompte-stripe {
+    margin: 0 0 12px;
+}
+
+/* --- Page de confirmation après le paiement de l'acompte --- */
+.confirmation {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 80px 24px;
+    text-align: center;
+    color: #171a20;
+}
+
+.confirmation h1 {
+    margin-bottom: 12px;
+    font-size: 32px;
+    font-weight: 500;
+}
+
+.confirmation p {
+    margin-bottom: 8px;
+    color: #5c5e62;
+}
+
+.confirmation .btn {
+    margin-top: 24px;
+}
+
+/* Message en haut du formulaire quand le paiement de l'acompte est refusé */
+.acompte-erreurs {
+    margin: 12px 0 16px;
+    padding: 12px 16px;
+    border-radius: 4px;
+    background: #fdecea;
+    color: #b71c1c;
+}
+
+/* Champ obligatoire laissé vide dans le formulaire de paiement de l'acompte */
+.commande-champ .acompte-champ-manquant {
+    border-color: #b74134;
 }

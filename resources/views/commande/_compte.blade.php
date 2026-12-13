@@ -1,7 +1,8 @@
 {{-- Formulaire du visiteur (pas connecté) : compte personnel ou business, livraison, carte, facturation.
      Les blocs « data-si » ne s'affichent que si la case indiquée est cochée (CSS + public/js/commande.js). --}}
 @php
-    $business = old('typecompte') === 'Business';
+    // Par défaut : le type de compte choisi avec le mode de financement dans le configurateur
+    $business = old('typecompte', $financement['compte']->libelletypecompte ?? 'Personnel') === 'Business';
 
     // Champs d'une adresse : [nom, libellé, longueur maximale, obligatoire]
     $champsAdresse = [

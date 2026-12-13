@@ -82,8 +82,25 @@
     <div class="config-panneau">
         <h1>{{ $modele->nommodele }}</h1>
 
-        {{-- Mode de paiement : les prix affichés sont des prix comptant --}}
-        <p class="config-paiement">Personnel : achat comptant</p>
+        {{-- Mode de financement : selon le type de compte (Personnel / Business) et les financements
+             proposés pour ce modèle. La valeur est « idtypecompte-idtypefinancement » (0 = comptant). --}}
+        <label class="config-financement">
+            <span>Mode de financement</span>
+            <select name="financement">
+                @foreach ($financements as $groupe)
+                    @php $idCompte = $groupe['compte']->idtypecompte; @endphp
+                    <optgroup label="{{ $groupe['compte']->libelletypecompte }}">
+                        <option value="{{ $idCompte }}-0" @selected($financementChoisi == $idCompte . '-0')>Comptant</option>
+                        @foreach ($groupe['financements'] as $financement)
+                            @php $valeur = $idCompte . '-' . $financement->idtypefinancement; @endphp
+                            <option value="{{ $valeur }}" @selected($financementChoisi == $valeur)>
+                                {{ $financement->libellecomplet ?? $financement->libelletypefinancement }}
+                            </option>
+                        @endforeach
+                    </optgroup>
+                @endforeach
+            </select>
+        </label>
 
         <div class="config-boite">
             {{-- Les 3 chiffres de la motorisation choisie --}}

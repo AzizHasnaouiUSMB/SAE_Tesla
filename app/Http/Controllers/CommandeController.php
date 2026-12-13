@@ -12,6 +12,7 @@ use App\Models\Pays;
 use App\Models\Prospect;
 use App\Models\TypeAdresse;
 use App\Models\TypeCompte;
+use App\Models\TypeFinancement;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -74,7 +75,43 @@ class CommandeController extends Controller
             'sections' => $sections,
             'cochees' => $cochees,
             'photos' => $choisie->photosDisponibles(),
+            'financements' => $this->financementsParCompte($modele),
+            'financementChoisi' => $request->query('financement'),
         ]);
+    }
+
+    // Financements proposés pour un modèle, regroupés par type de compte (Personnel, Business).
+    // Ordre d'affichage comme sur tesla.com : LLD, LOA puis Crédit.
+    private function financementsParCompte(Modele $modele): array
+    {
+        $proposes = $modele->financements()
+            ->orderByRaw("case libelletypefinancement when 'LLD' then 1 when 'LOA' then 2 else 3 end")
+            ->get();
+
+        $groupes = [];
+        foreach (TypeCompte::orderBy('idtypecompte')->get() as $compte) {
+            $groupes[] = [
+                'compte' => $compte,
+                'financements' => $proposes->where('pivot.idtypecompte', $compte->idtypecompte)->values(),
+            ];
+        }
+        return $groupes;
+    }
+
+    // Mode de financement retenu au clic sur « Commander » (gardé en session) :
+    // type de compte, type de financement (null = comptant), texte à afficher et valeur du <select>
+    private function financementChoisi(): array
+    {
+        $compte = TypeCompte::find(session('commande.idtypecompte'))
+            ?? TypeCompte::where('libelletypecompte', 'Personnel')->first();
+        $type = TypeFinancement::find(session('commande.idtypefinancement'));
+
+        return [
+            'compte' => $compte,
+            'type' => $type,
+            'libelle' => $type ? ($type->libellecomplet ?? $type->libelletypefinancement) : 'Comptant',
+            'valeur' => $compte->idtypecompte . '-' . ($type->idtypefinancement ?? 0),
+        ];
     }
 
     // Bouton « Commander » : on retient la motorisation et les options, puis on passe au récapitulatif
@@ -83,10 +120,25 @@ class CommandeController extends Controller
         $motorisation = Motorisation::findOrFail($request->input('idmotorisation'));
         $options = $this->optionsChoisies($motorisation, (array) $request->input('options', []));
 
+        // Mode de financement : « idtypecompte-idtypefinancement » (0 = comptant).
+        // On vérifie qu'il est bien proposé pour ce modèle, sinon on garde « Personnel : comptant ».
+        [$idCompte, $idFinancement] = array_map('intval', explode('-', (string) $request->input('financement')) + [1 => 0]);
+        $compteValide = TypeCompte::whereKey($idCompte)->exists();
+        $financementValide = $idFinancement === 0 || $motorisation->modele->financements()
+            ->wherePivot('idtypecompte', $idCompte)
+            ->where('typefinancement.idtypefinancement', $idFinancement)
+            ->exists();
+        if (!$compteValide || !$financementValide) {
+            $idCompte = TypeCompte::where('libelletypecompte', 'Personnel')->value('idtypecompte');
+            $idFinancement = 0;
+        }
+
         session([
             'commande.idmotorisation' => $motorisation->idmotorisation,
             'commande.options' => $options->pluck('idoption')->all(),
             'commande.prixtotal' => $this->prixTotal($motorisation, $options),
+            'commande.idtypecompte' => $idCompte,
+            'commande.idtypefinancement' => $idFinancement ?: null,
         ]);
 
         return redirect()->route('commande.recapitulatif');
@@ -112,6 +164,9 @@ class CommandeController extends Controller
             'options' => $options,
             'prixTotal' => $this->prixTotal($motorisation, $options),
             'abonnements' => $options->filter(fn ($o) => $o->pivot->tarification === 'Abonnement mensuel'),
+            'financement' => $this->financementChoisi(),
+            // Pour le paiement de l'acompte par un client connecté (tâches 16 et 19)
+            'paiement' => auth()->check() ? AcompteController::formulaire(auth()->user()) : null,
             // Pour le formulaire du visiteur (compte, livraison, carte, facturation)
             'pays' => Pays::orderBy('idpays')->get(),
             'indicatifs' => self::INDICATIFS,
@@ -142,6 +197,7 @@ class CommandeController extends Controller
             'options' => $options,
             'prixTotal' => $this->prixTotal($motorisation, $options),
             'abonnements' => $options->filter(fn ($o) => $o->pivot->tarification === 'Abonnement mensuel'),
+            'financement' => $this->financementChoisi(),
         ]);
 
         return $pdf->download('configuration-' . Str::slug($motorisation->modele->nommodele . ' ' . $motorisation->nommotorisation) . '.pdf');
@@ -349,7 +405,7 @@ class CommandeController extends Controller
     }
 
     // Algorithme de Luhn : repère une faute de frappe dans un numéro de carte
-    private function numeroCarteValide(string $numero): bool
+    public static function numeroCarteValide(string $numero): bool
     {
         $somme = 0;
         foreach (str_split(strrev($numero)) as $i => $chiffre) {
@@ -368,7 +424,7 @@ class CommandeController extends Controller
 
     // Garde seulement les options vraiment proposées pour cette motorisation.
     // Pour chaque type obligatoire (couleur, jantes...), il en faut une : sinon on prend celle de série.
-    private function optionsChoisies(Motorisation $motorisation, array $ids)
+    public static function optionsChoisies(Motorisation $motorisation, array $ids)
     {
         $ids = array_map('intval', $ids);
         $proposees = $motorisation->options()->get();
@@ -398,7 +454,7 @@ class CommandeController extends Controller
     }
 
     // Prix du véhicule = prix de la motorisation + options à prix fixe (les abonnements sont payés chaque mois)
-    private function prixTotal(Motorisation $motorisation, $options)
+    public static function prixTotal(Motorisation $motorisation, $options)
     {
         return $motorisation->prixbase + $options
             ->filter(fn ($o) => $o->pivot->tarification === 'Prix fixe')

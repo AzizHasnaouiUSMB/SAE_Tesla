@@ -439,3 +439,9 @@ input.is-invalid {
 .text-link:hover {
     color: #171a20;
 }
+
+/* Bouton « Continuer avec Google » de la page de connexion (tâche 20) */
+.btn-google {
+    gap: 10px;
+    margin-bottom: 12px;
+}

@@ -85,6 +85,9 @@
         @endif
     </table>
 
+    <h2>Mode de financement</h2>
+    <p>{{ $financement['compte']->libelletypecompte }} : {{ $financement['libelle'] }}</p>
+
     <p class="mentions">
         Acompte de réservation : 250 € (déduit du prix du véhicule).
         Prix indicatifs à la date de la configuration. Ce document n'est pas un bon de commande.

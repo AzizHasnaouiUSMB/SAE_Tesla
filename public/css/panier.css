@@ -172,3 +172,42 @@
     font: inherit;
     font-size: 14px;
 }
+
+/* Barre de recherche de la page accessoires */
+.recherche-accessoires {
+    display: block;
+    width: 50%;
+    margin-bottom: 1.5rem;
+    padding: 10px 16px;
+    border: 1px solid #d0d1d2;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.recherche-aucun {
+    margin-top: 1.5rem;
+    text-align: center;
+    color: #5c5e62;
+}
+
+/* Accessoire masqué par la recherche (sinon le display: flex de .accessoire l'emporte) */
+.accessoire[hidden] {
+    display: none;
+}
+
+/* Boutons de filtre de la page accessoires */
+.accessoires-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+}
+
+/* Les filtres sont des liens : texte centré verticalement dans le bouton, sans soulignement */
+.accessoires-filtres .panier-bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    line-height: 1;
+}
