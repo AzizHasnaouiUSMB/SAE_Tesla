@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Motorisation;
 use App\Models\Option;
+use App\Models\Photo;
 use App\Models\Variante;
 use Illuminate\Http\Request;
 
@@ -42,6 +43,15 @@ class PanierController extends Controller
         session(['panier.accessoires' => $panier]);
         $variantes = $variantes->whereIn('idvariante', array_keys($panier));
 
+        // Photo de chaque article, dans la couleur choisie (même règle que la boutique)
+        $photos = Photo::desAccessoires($variantes->pluck('idaccessoire'));
+        $images = [];
+        foreach ($variantes as $variante) {
+            $images[$variante->idvariante] = Photo::deCouleur(
+                $photos->get($variante->idaccessoire, collect()), $variante->couleur?->libellecouleur
+            )->first()?->url;
+        }
+
         $totalAccessoires = $variantes->sum(function ($variante) use ($panier) {
             return $variante->prixvariante * $panier[$variante->idvariante];
         });
@@ -51,20 +61,27 @@ class PanierController extends Controller
             'image' => $image,
             'variantes' => $variantes,
             'quantites' => $panier,
+            'images' => $images,
             'stockModifie' => $panier != $quantites,
             'totalAccessoires' => $totalAccessoires,
             'total' => $totalAccessoires + ($motorisation ? session('commande.prixtotal', $motorisation->prixbase) : 0),
         ]);
     }
 
-    // Bouton « Ajouter au panier » : ajoute 1 exemplaire
+    // Bouton « Ajouter au panier » : ajoute la quantité choisie sur la fiche (1 par défaut)
     public function ajouter(Request $request)
     {
-        $request->validate(['idvariante' => ['required', 'integer', 'between:1,2147483647']]);
+        $request->validate([
+            'idvariante' => ['required', 'integer', 'between:1,2147483647'],
+            'quantite' => ['sometimes', 'integer', 'between:1,1000'],
+        ], [
+            'quantite.*' => "La quantité n'est pas valide.",
+        ]);
 
         $variante = Variante::findOrFail($request->input('idvariante'));
+        $ajout = (int) $request->input('quantite', 1);
         $panier = session('panier.accessoires', []);
-        $quantite = ($panier[$variante->idvariante] ?? 0) + 1;
+        $quantite = ($panier[$variante->idvariante] ?? 0) + $ajout;
 
         if ($quantite > $variante->quantitestock) {
             return back()->withErrors(['panier' => "Il n'y a pas assez de stock pour cet article."]);
@@ -73,7 +90,9 @@ class PanierController extends Controller
         $panier[$variante->idvariante] = $quantite;
         session(['panier.accessoires' => $panier]);
 
-        return redirect()->route('panier')->with('message', "L'article a été ajouté au panier.");
+        return redirect()->route('panier')->with('message', $ajout > 1
+            ? "$ajout articles ont été ajoutés au panier."
+            : "L'article a été ajouté au panier.");
     }
 
     public function modifier(Request $request, $id)

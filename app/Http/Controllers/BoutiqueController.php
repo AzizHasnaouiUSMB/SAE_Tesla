@@ -184,13 +184,9 @@ class BoutiqueController extends Controller
         })->values();
     }
 
-    // Garde les photos dont le nom contient la couleur (…-noir-1.jpg) ; s'il n'y en a pas, toutes les photos
+    // Règle partagée avec le panier : voir Photo::deCouleur
     private function photosDeCouleur(Collection $photos, ?string $couleur): Collection
     {
-        if (!$couleur) {
-            return $photos->values();
-        }
-        $enCouleur = $photos->filter(fn ($p) => str_contains(basename($p->url), '-' . Str::slug($couleur) . '-'));
-        return ($enCouleur->isNotEmpty() ? $enCouleur : $photos)->values();
+        return Photo::deCouleur($photos, $couleur);
     }
 }

@@ -53,9 +53,19 @@
         <section>
             <h2>Accessoires</h2>
             @foreach ($variantes as $variante)
+                @php
+                    // Fiche de l'article, ouverte sur la couleur mise dans le panier
+                    $fiche = route('boutique.produit', $variante->idaccessoire)
+                        . ($variante->couleur ? '?couleur=' . \Illuminate\Support\Str::slug($variante->couleur->libellecouleur) : '');
+                @endphp
                 <div class="panier-ligne">
+                    <a href="{{ $fiche }}" class="panier-photo-accessoire">
+                        @if ($images[$variante->idvariante])
+                            <img src="{{ asset(ltrim($images[$variante->idvariante], '/')) }}" alt="{{ $variante->accessoire->nomaccessoire }}">
+                        @endif
+                    </a>
                     <div class="panier-infos">
-                        <strong>{{ $variante->accessoire->nomaccessoire }}</strong>
+                        <a href="{{ $fiche }}" class="panier-nom"><strong>{{ $variante->accessoire->nomaccessoire }}</strong></a>
                         @if ($variante->libelle())
                             <span>{{ $variante->libelle() }}</span>
                         @endif

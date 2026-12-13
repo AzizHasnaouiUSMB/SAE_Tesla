@@ -90,6 +90,15 @@
                     @else
                         <input type="hidden" name="idvariante" value="{{ $enStock->first()->idvariante }}">
                     @endif
+                    {{-- Quantité : jusqu'à 10, sans dépasser le stock (le serveur revérifie selon la taille choisie) --}}
+                    <label>
+                        <span>Quantité</span>
+                        <select name="quantite">
+                            @for ($q = 1; $q <= min(10, $enStock->max('quantitestock')); $q++)
+                                <option value="{{ $q }}" @selected(old('quantite', 1) == $q)>{{ $q }}</option>
+                            @endfor
+                        </select>
+                    </label>
                     <button type="submit" class="produit-bouton">Ajouter au panier</button>
                 </form>
             @endif

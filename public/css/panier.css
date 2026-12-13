@@ -211,3 +211,30 @@
     text-decoration: none;
     line-height: 1;
 }
+
+/* Photo d'un accessoire dans le panier : article entier visible, sur fond gris */
+.panier-photo-accessoire {
+    flex: none;
+    display: block;
+    width: 90px;
+    height: 90px;
+    border-radius: 4px;
+    background: #f4f4f4;
+}
+
+.panier-ligne .panier-photo-accessoire img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.panier-infos a.panier-nom {
+    margin-top: 0;
+    color: #171a20;
+    font-size: inherit;
+    text-decoration: none;
+}
+
+.panier-infos a.panier-nom:hover {
+    text-decoration: underline;
+}
