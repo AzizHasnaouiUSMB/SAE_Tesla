@@ -12,6 +12,15 @@
 @php
     // Carte cochée au départ : celle déjà choisie, sinon la plus récente, sinon une nouvelle
     $carteChoisie = old('carte', $paiement['cartes']->first()->idcarte ?? 'nouvelle');
+    
+    // Champs d'une nouvelle adresse de livraison : [nom, libellé, longueur maximale, obligatoire]
+    $champsAdresse = [
+        ['ligne1', 'Adresse ligne 1', 100, true],
+        ['ligne2', 'Adresse ligne 2', 100, false],
+        ['ville', 'Ville', 30, true],
+        ['codepostal', 'Code postal', 5, true],
+        ['departement', 'Département', 100, true],
+    ];
 @endphp
 <div class="panier">
     <h1>Commander les accessoires</h1>
@@ -56,6 +65,31 @@
                 @error('idadresse') <span class="commande-erreur">{{ $message }}</span> @enderror
             </div>
         @endif
+
+        
+                {{-- Tâche 27 : livraison à une autre adresse que celle de facturation --}}
+        <h2>Livraison</h2>
+        <label class="commande-case">
+            <input type="checkbox" id="livraison-autre" name="livraison_autre" value="1" @checked(old('livraison_autre'))>
+            Livrer à une autre adresse
+        </label>
+        <div data-sauf="livraison-autre"><p class="commande-aide">Les articles seront livrés à l'adresse de facturation.</p></div>
+        <div data-si="livraison-autre">
+            <div class="commande-types">
+                @foreach ($paiement['adresses'] as $adresse)
+                    <label>
+                        <input type="radio" name="adresse_livraison" value="{{ $adresse->idadresse }}" @checked(old('adresse_livraison') == $adresse->idadresse)>
+                        {{ $adresse->ligne1 }}, {{ $adresse->codepostal }} {{ $adresse->ville }}
+                    </label>
+                @endforeach
+                <label><input type="radio" name="adresse_livraison" value="nouvelle" id="livraison-nouvelle" @checked(old('adresse_livraison', 'nouvelle') === 'nouvelle')> Nouvelle adresse</label>
+            </div>
+            @error('adresse_livraison') <span class="commande-erreur">{{ $message }}</span> @enderror
+            <div data-si="livraison-nouvelle">
+                @include('commande._adresse', ['role' => 'livraison', 'requis' => 'data-requis'])
+            </div>
+        </div>
+
 
         <h2>Carte bancaire</h2>
         <div class="commande-types">

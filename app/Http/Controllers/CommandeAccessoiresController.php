@@ -8,6 +8,8 @@ use App\Models\Commande;
 use App\Models\CommandeAccessoire;
 use App\Models\LigneCommande;
 use App\Models\Paiement;
+use App\Models\Pays;
+use App\Models\TypeAdresse;
 use App\Models\Variante;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +17,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 // Tâche 36 : le client connecté commande les accessoires de son panier (paiement par carte, simulé).
+// Tâche 27 : il peut les faire livrer à une autre adresse que son adresse de facturation.
 class CommandeAccessoiresController extends Controller
 {
     public function formulaire(Request $request)
@@ -35,6 +38,7 @@ class CommandeAccessoiresController extends Controller
             'variantes' => $variantes,
             'quantites' => $quantites,
             'total' => $variantes->sum(fn ($v) => $v->prixvariante * $quantites[$v->idvariante]),
+            'pays' => Pays::orderBy('idpays')->get(),
         ]);
     }
 
@@ -49,6 +53,8 @@ class CommandeAccessoiresController extends Controller
         $formulaire = AcompteController::formulaire($client);
         $mesAdresses = $formulaire['adresses']->pluck('idadresse')->map(fn ($id) => (string) $id)->all();
         $nouvelleCarte = $request->input('carte') === 'nouvelle';
+        $autreAdresse = $request->boolean('livraison_autre');
+        $nouvelleAdresse = $autreAdresse && $request->input('adresse_livraison') === 'nouvelle';
 
         // Numéro de carte sans espaces ni tirets avant la vérification
         if (is_string($request->input('carte_numero'))) {
@@ -80,6 +86,21 @@ class CommandeAccessoiresController extends Controller
             ];
         }
 
+        // Tâche 27 : livraison à une adresse enregistrée ou à une nouvelle adresse
+        if ($autreAdresse) {
+            $regles['adresse_livraison'] = ['required', Rule::in(array_merge(['nouvelle'], $mesAdresses))];
+        }
+        if ($nouvelleAdresse) {
+            $regles += [
+                'livraison.ligne1' => ['bail', 'required', 'string', 'max:100'],
+                'livraison.ligne2' => ['bail', 'nullable', 'string', 'max:100'],
+                'livraison.codepostal' => ['bail', 'required', 'string', 'regex:/^[0-9]{4,5}$/'],
+                'livraison.ville' => ['bail', 'required', 'string', 'max:30'],
+                'livraison.departement' => ['bail', 'required', 'string', 'max:100'],
+                'livraison.idpays' => ['bail', 'required', Rule::in(Pays::pluck('idpays'))],
+            ];
+        }
+
         $donnees = $request->validate($regles, [
             'idadresse.*' => 'Choisissez une adresse de facturation.',
             'carte.*' => 'Choisissez une carte.',
@@ -92,10 +113,21 @@ class CommandeAccessoiresController extends Controller
             'carte_mois.integer' => "Choisissez le mois d'expiration.",
             'carte_mois.between' => "Choisissez le mois d'expiration.",
             'carte_annee.*' => "Choisissez l'année d'expiration.",
+            'adresse_livraison.*' => 'Choisissez une adresse de livraison.',
+            'livraison.ligne1.required' => "L'adresse est obligatoire.",
+            'livraison.ligne1.*' => "L'adresse ne doit pas dépasser 100 caractères.",
+            'livraison.ligne2.*' => 'Le complément ne doit pas dépasser 100 caractères.',
+            'livraison.codepostal.required' => 'Le code postal est obligatoire.',
+            'livraison.codepostal.*' => 'Le code postal doit contenir 4 ou 5 chiffres.',
+            'livraison.ville.required' => 'La ville est obligatoire.',
+            'livraison.ville.*' => 'La ville ne doit pas dépasser 30 caractères.',
+            'livraison.departement.required' => 'Le département est obligatoire.',
+            'livraison.departement.*' => 'Le département ne doit pas dépasser 100 caractères.',
+            'livraison.idpays.*' => 'Choisissez un pays de la liste.',
         ]);
 
         // Paiement simulé (aucune banque n'est appelée) : tout est enregistré, ou rien
-        $commande = DB::transaction(function () use ($client, $donnees, $quantites, $nouvelleCarte) {
+        $commande = DB::transaction(function () use ($client, $donnees, $quantites, $nouvelleCarte, $autreAdresse, $nouvelleAdresse) {
             $aujourdhui = now()->toDateString();
 
             // Stock relu et verrouillé : deux clients ne peuvent pas acheter le dernier article
@@ -105,6 +137,19 @@ class CommandeAccessoiresController extends Controller
                 throw ValidationException::withMessages(['stock' => "Il n'y a plus assez de stock pour un des articles. Vérifiez votre panier."]);
             }
             $total = $variantes->sum(fn ($v) => $v->prixvariante * $quantites[$v->idvariante]);
+
+            // Adresse de livraison : celle de facturation, une autre adresse du client ou une nouvelle
+            $idLivraison = (int) $donnees['idadresse'];
+            if ($nouvelleAdresse) {
+                $adresse = new Adresse();
+                $adresse->forceFill($donnees['livraison']);
+                $adresse->idtypeadresse = TypeAdresse::where('libelletypeadresse', $client->typeCompte->libelletypecompte)
+                    ->firstOrFail()->idtypeadresse;
+                $adresse->save();
+                $idLivraison = $adresse->idadresse;
+            } elseif ($autreAdresse) {
+                $idLivraison = (int) $donnees['adresse_livraison'];
+            }
 
             // Nouvelle carte : seuls les 4 derniers chiffres sont gardés, jamais le CVV
             if ($nouvelleCarte) {
@@ -130,7 +175,7 @@ class CommandeAccessoiresController extends Controller
 
             $accessoires = new CommandeAccessoire();
             $accessoires->idcommande = $commande->idcommande;
-            $accessoires->idadresse = (int) $donnees['idadresse']; // livrée à l'adresse de facturation
+            $accessoires->idadresse = $idLivraison;
             $accessoires->fraislivraison = 0;
             $accessoires->save();
 
