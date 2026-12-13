@@ -24,7 +24,7 @@
                     <li><a href="{{ url('/beer/add') }}">Recharge</a></li>
                     <li><a href="{{ url('/') }}">Semi</a></li>
                     <li><a href="{{ url('/beers') }}">Découvrir</a></li>
-                    <li><a href="{{ route('accessoires') }}">Shop</a></li>
+                    <li><a href="{{ route('boutique') }}">Shop</a></li>
                 </ul>
 
                 <ul class="nav-icons">

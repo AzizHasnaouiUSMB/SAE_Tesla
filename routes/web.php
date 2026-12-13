@@ -10,6 +10,7 @@ use App\Http\Controllers\ModeleController;
 use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\AccessoireController;
 use App\Http\Controllers\PanierController;
+use App\Http\Controllers\BoutiqueController;
 use App\Http\Controllers\EssaiController;
 
 /*
@@ -49,6 +50,10 @@ Route::get('/essai/confirmation', [EssaiController::class, 'confirmation'])->nam
 
 // Accessoires et panier (le panier est gardé dans la session, même sans être connecté)
 Route::get('/accessoires', [AccessoireController::class, 'index'])->name('accessoires');
+
+// Boutique comme shop.tesla.com : fiche d'un article, puis catégories par leur chemin (/boutique/vetements/homme/...)
+Route::get('/boutique/produit/{id}', [BoutiqueController::class, 'produit'])->whereNumber('id')->name('boutique.produit');
+Route::get('/boutique/{chemin?}', [BoutiqueController::class, 'categorie'])->where('chemin', '[a-z0-9/-]+')->name('boutique');
 Route::get('/panier', [PanierController::class, 'index'])->name('panier');
 Route::post('/panier/accessoires', [PanierController::class, 'ajouter'])->name('panier.ajouter');
 Route::put('/panier/accessoires/{id}', [PanierController::class, 'modifier'])->whereNumber('id')->name('panier.modifier');

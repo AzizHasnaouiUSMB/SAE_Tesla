@@ -1,0 +1,408 @@
+/* ===== Boutique (style shop.tesla.com) ===== */
+
+body {
+    background: #ffffff;
+}
+
+.boutique {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 48px 64px;
+    color: #171a20;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+/* Barre des grandes catégories */
+.boutique-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.boutique-nav a {
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #393c41;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.boutique-nav a:hover,
+.boutique-nav a.actif {
+    background: rgba(0, 0, 0, 0.05);
+    color: #171a20;
+}
+
+/* Fil d'Ariane : Boutique / Vêtements / Homme / ... */
+.boutique-ariane {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 16px 0 0;
+    font-size: 13px;
+    color: #5c5e62;
+}
+
+.boutique-ariane a {
+    color: #5c5e62;
+}
+
+.boutique-ariane a:hover {
+    color: #171a20;
+}
+
+.boutique h1 {
+    margin: 24px 0 8px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 32px;
+}
+
+.boutique-vide {
+    padding: 48px 0;
+    color: #5c5e62;
+}
+
+/* Accueil de la boutique */
+.boutique-categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    list-style: none;
+}
+
+.boutique-categories a {
+    display: block;
+    padding: 32px 20px;
+    border-radius: 4px;
+    background: #f4f4f4;
+    font-size: 17px;
+    font-weight: 500;
+    color: #171a20;
+    text-decoration: none;
+}
+
+/* Sections (une par sous-catégorie) */
+.boutique-section {
+    padding-top: 40px;
+}
+
+.boutique-section h2 {
+    margin-bottom: 24px;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+.boutique-section h2 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.boutique-section h2 a:hover {
+    text-decoration: underline;
+}
+
+/* Grille des articles : 3 par ligne comme sur Tesla */
+.boutique-grille {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px 24px;
+    list-style: none;
+}
+
+.boutique-grille-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.boutique-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.boutique-carte-image {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    background: #f4f4f4;
+    overflow: hidden;
+}
+
+.boutique-carte-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s;
+}
+
+.boutique-carte-image:hover img {
+    transform: scale(1.03);
+}
+
+.boutique-carte-texte {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.boutique-carte-texte > a {
+    font-weight: 600;
+    color: #171a20;
+    text-decoration: none;
+}
+
+.boutique-carte-texte > a:hover {
+    text-decoration: underline;
+}
+
+.boutique-prix {
+    margin-top: -4px;
+    font-weight: 500;
+    color: #393c41;
+}
+
+/* Étiquette « Stock épuisé » en haut à gauche de la photo */
+.boutique-epuise {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    padding: 6px 12px;
+    background: #5c5e62;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Pastilles de couleur */
+.boutique-pastilles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.boutique-pastille {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.boutique-pastille.grande {
+    position: relative;
+    width: 32px;
+    height: 32px;
+}
+
+/* Couleur choisie : anneau noir autour */
+.boutique-pastille.actif {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0 2px #ffffff, 0 0 0 4px #171a20;
+}
+
+/* Couleur épuisée : barrée en diagonale */
+.boutique-pastille.epuisee::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -2px;
+    right: -2px;
+    height: 2px;
+    background: #5c5e62;
+    transform: rotate(-45deg);
+}
+
+/* ===== Fiche d'un article ===== */
+.produit {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 48px;
+    padding-top: 24px;
+}
+
+.produit-photo {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: #f4f4f4;
+}
+
+.produit-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.produit-miniatures {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.produit-miniatures button {
+    width: 96px;
+    height: 96px;
+    padding: 0;
+    border: none;
+    background: #f4f4f4;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.produit-miniatures button img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.produit-miniatures button.actif,
+.produit-miniatures button:hover {
+    opacity: 1;
+    box-shadow: inset 0 0 0 2px #171a20;
+}
+
+.produit-infos h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 36px;
+}
+
+.produit-prix {
+    margin-top: 8px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.produit-couleurs {
+    margin-top: 28px;
+}
+
+.produit-couleurs p {
+    margin-bottom: 12px;
+    color: #5c5e62;
+}
+
+.produit-couleurs strong {
+    margin-left: 6px;
+    color: #171a20;
+    font-weight: 500;
+}
+
+.produit-couleurs .boutique-pastilles {
+    gap: 14px;
+    padding-left: 4px;
+}
+
+.produit-panier {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 28px;
+}
+
+.produit-panier label span {
+    display: block;
+    margin-bottom: 6px;
+    color: #5c5e62;
+}
+
+.produit-panier select {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 4px;
+    background: #eeeeee;
+    font: inherit;
+}
+
+.produit-bouton {
+    height: 40px;
+    border: none;
+    border-radius: 4px;
+    background: #3e6ae1;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.produit-bouton:hover {
+    background: #3457b1;
+}
+
+.produit-epuise {
+    margin-top: 28px;
+    font-weight: 600;
+}
+
+.produit-aide {
+    margin-top: 4px;
+    color: #5c5e62;
+}
+
+.produit-erreur {
+    margin-top: 20px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: #fdecea;
+    color: #8a1c13;
+}
+
+.produit-bloc {
+    margin-top: 40px;
+}
+
+.produit-bloc h2 {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.produit-bloc p {
+    color: #393c41;
+    line-height: 22px;
+}
+
+.produit-bloc ul {
+    padding-left: 18px;
+    color: #393c41;
+    line-height: 26px;
+}
+
+/* Écrans moyens et téléphones */
+@media (max-width: 900px) {
+    .boutique {
+        padding: 0 16px 48px;
+    }
+
+    .boutique-grille,
+    .boutique-grille-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .produit {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 500px) {
+    .boutique-grille,
+    .boutique-grille-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .produit-miniatures button {
+        width: 72px;
+        height: 72px;
+    }
+}
