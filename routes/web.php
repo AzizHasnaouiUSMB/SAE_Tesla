@@ -14,6 +14,7 @@ use App\Http\Controllers\BoutiqueController;
 use App\Http\Controllers\EssaiController;
 use App\Http\Controllers\AcompteController;
 use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\CommandeAccessoiresController;
 
 /*
 |--------------------------------------------------------------------------
@@ -96,6 +97,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/commande/acompte', [AcompteController::class, 'payer'])->middleware('throttle:10,1')->name('commande.acompte');
     Route::get('/commande/acompte/stripe', [AcompteController::class, 'retourStripe'])->name('commande.acompte.stripe');
     Route::get('/commande/confirmation/{id}', [AcompteController::class, 'confirmation'])->whereNumber('id')->name('commande.confirmation');
+
+    
+    // Commande des accessoires du panier (tâche 36)
+    Route::get('/panier/commande', [CommandeAccessoiresController::class, 'formulaire'])->name('panier.commande');
+    Route::post('/panier/commande', [CommandeAccessoiresController::class, 'commander'])->middleware('throttle:10,1')->name('panier.commander');
+    Route::get('/panier/commande/{id}', [CommandeAccessoiresController::class, 'confirmation'])->whereNumber('id')->name('panier.confirmation');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

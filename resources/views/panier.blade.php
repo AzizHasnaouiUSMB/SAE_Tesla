@@ -86,6 +86,10 @@
                 </div>
             @endforeach
             <p class="panier-soustotal">Sous-total accessoires : {{ number_format($totalAccessoires, 2, ',', ' ') }} €</p>
+            
+            <form action="{{ route('panier.commande') }}" method="GET">
+                <button type="submit" class="panier-bouton panier-bouton-bleu">Commander les articles</button>
+            </form>
         </section>
     @endif
 
