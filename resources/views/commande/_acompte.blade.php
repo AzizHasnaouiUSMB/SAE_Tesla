@@ -118,7 +118,11 @@
         <p class="commande-aide acompte-stripe" data-si="mode-stripe">Vous allez être redirigé vers la page de paiement sécurisée de Stripe.</p>
     @endif
 
-    <button type="submit" class="btn btn-bleu" @disabled($paiement['adresses']->isEmpty())>Payer l'acompte de 250 €</button>
+    @if ($paiement['adresses']->isEmpty())
+        <p class="commande-erreur">Ajoutez une adresse de facturation avant de pouvoir payer l'acompte.</p>
+    @endif
+
+    <button type="submit" class="btn btn-bleu">Payer l'acompte de 250 €</button>
 </form>
 
 <script src="{{ asset('js/acompte.js') }}"></script>
